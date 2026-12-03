@@ -148,6 +148,10 @@
   .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
   .rec{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;font-weight:700;color:var(--red-ink);border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--panel);transition:.15s}
   .rec:hover{border-color:var(--red)}
+  .player{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000}
+  .player .frame{position:relative;width:100%;aspect-ratio:16/9}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .player .alt{display:block;padding:8px 12px;font-size:12px;background:var(--panel);color:var(--muted)}
   .featured{border:1px solid var(--ink);background:var(--panel-strong)}
   .empty{border:1px dashed var(--line);border-radius:var(--r);padding:34px;text-align:center;color:var(--muted);background:var(--panel-soft)}
   /* Upcoming: calendar (left) + cards (right) */
@@ -660,6 +664,30 @@
     if(cp) cp.addEventListener('click', ()=> stepCal(-1));
     if(cn) cn.addEventListener('click', ()=> stepCal(1));
   })();
+
+  /* Inline recording player: Drive recording buttons toggle an embedded player under the button. */
+  document.addEventListener('click', function(e){
+    const a = e.target.closest && e.target.closest('a.rec[href*="drive.google.com/file/d/"]');
+    if(!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    const m = a.href.match(/\/file\/d\/([^\/?#]+)/);
+    if(!m) return;
+    e.preventDefault();
+    const card = a.closest('.card');
+    const open = card.querySelector('.player');
+    if(open){ open.remove(); return; }
+    const box = document.createElement('div');
+    box.className = 'player';
+    const fr = document.createElement('div'); fr.className = 'frame';
+    const ifr = document.createElement('iframe');
+    ifr.src = 'https://drive.google.com/file/d/' + m[1] + '/preview';
+    ifr.allow = 'autoplay; fullscreen'; ifr.setAttribute('allowfullscreen',''); ifr.title = 'Recording';
+    fr.appendChild(ifr); box.appendChild(fr);
+    const alt = document.createElement('a'); alt.className = 'alt'; alt.href = a.href; alt.target = '_blank'; alt.rel = 'noopener';
+    alt.setAttribute('data-en','Open in Google Drive'); alt.setAttribute('data-fr','Ouvrir dans Google Drive');
+    alt.textContent = document.documentElement.getAttribute('lang') === 'fr' ? 'Ouvrir dans Google Drive' : 'Open in Google Drive';
+    box.appendChild(alt);
+    a.parentNode.insertBefore(box, a.nextSibling);
+  });
 </script>
 </body>
 </html>
